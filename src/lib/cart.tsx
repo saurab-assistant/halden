@@ -12,7 +12,6 @@ interface Ctx {
   toast: { id: number; msg: string; actionLabel?: string; onAction?: () => void } | null;
   showToast: (m: string, actionLabel?: string, onAction?: () => void) => void; dismissToast: () => void;
   announce: string;
-  promo: string; setPromo: (c: string) => void;
 }
 const CartCtx = createContext<Ctx | null>(null);
 export const useCart = () => { const c = useContext(CartCtx); if (!c) throw new Error("cart"); return c; };
@@ -23,21 +22,18 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toast, setToast] = useState<Ctx["toast"]>(null);
   const [announce, setAnnounce] = useState("");
-  const [promo, setPromoState] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
       setItems(JSON.parse(localStorage.getItem(`cart-${storeSlug}`) || "[]"));
       setWishlist(JSON.parse(localStorage.getItem(`wish-${storeSlug}`) || "[]"));
-      setPromoState(localStorage.getItem(`promo-${storeSlug}`) || "");
     } catch {}
     setLoaded(true);
   }, [storeSlug]);
   useEffect(() => { if (loaded) localStorage.setItem(`cart-${storeSlug}`, JSON.stringify(items)); }, [items, loaded, storeSlug]);
   useEffect(() => { if (loaded) localStorage.setItem(`wish-${storeSlug}`, JSON.stringify(wishlist)); }, [wishlist, loaded, storeSlug]);
 
-  const setPromo = useCallback((c: string) => { setPromoState(c); try { localStorage.setItem(`promo-${storeSlug}`, c); } catch {} }, [storeSlug]);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const showToast = useCallback((m: string, actionLabel?: string, onAction?: () => void) => {
@@ -75,8 +71,8 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
 
   const value = useMemo<Ctx>(() => ({
     items, count: items.reduce((a, i) => a + i.qty, 0), subtotal: items.reduce((a, i) => a + i.price * i.qty, 0),
-    add, setQty, remove, restore, clear, wishlist, toggleWish, isWished, drawerOpen, setDrawerOpen, toast, showToast, dismissToast, announce, promo, setPromo,
-  }), [items, add, setQty, remove, restore, clear, wishlist, toggleWish, isWished, drawerOpen, toast, showToast, dismissToast, announce, promo, setPromo]);
+    add, setQty, remove, restore, clear, wishlist, toggleWish, isWished, drawerOpen, setDrawerOpen, toast, showToast, dismissToast, announce,
+  }), [items, add, setQty, remove, restore, clear, wishlist, toggleWish, isWished, drawerOpen, toast, showToast, dismissToast, announce]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }
